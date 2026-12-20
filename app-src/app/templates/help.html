@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% set active='help' %}{% block content %}
+<section class="card">
+  <div class="eyebrow">Guide</div>
+  <h2>How to use Warframe Trade Desk</h2>
+  <p class="section-intro">The app brings your in-game stock, your Warframe.market sell orders, and current market order-book prices into one place. It runs locally; your inventory snapshot and saved session stay on this computer.</p>
+  <div class="step"><b>1</b><div><strong>Capture your actual inventory</strong><div class="muted tiny">Start Warframe, log in, and use <em>Read inventory from running game</em> on Overview. Capture again after meaningful inventory changes. This reads your inventory; it does not modify the game.</div></div></div>
+  <div class="step"><b>2</b><div><strong>Connect Warframe.market</strong><div class="muted tiny">Save your JWT browser session token once. The app uses it to read your own orders and, when you explicitly request it, create or update listings. Never share the token.</div></div></div>
+  <div class="step"><b>3</b><div><strong>Sync your listings</strong><div class="muted tiny">Use <em>Sync my listings</em> on Overview or <em>Sync listings</em> on My Listings. This imports active sell orders; it does not change them.</div></div></div>
+  <div class="step"><b>4</b><div><strong>Refresh market prices</strong><div class="muted tiny">Use <em>Refresh market prices</em>. The app fetches top buy/sell offers for tradable items it can match. This can take several minutes and records a timestamped snapshot.</div></div></div>
+  <div class="step"><b>5</b><div><strong>Decide what to list or reprice</strong><div class="muted tiny">Use Inventory to find unlisted stock and pricing opportunities. Use My Listings to review your live orders. The suggested price is a simple competitive reference, not an automatic pricing decision.</div></div></div>
+</section>
+
+<section class="card">
+  <h2>Glossary</h2>
+  <p class="section-intro">Hover or focus the small question-mark icons beside table headings for short explanations. This glossary gives the longer version.</p>
+  <dl class="glossary">
+    <div><dt>Owned</dt><dd>Quantity found in the most recently captured Warframe inventory snapshot. It can become stale after trading, crafting, opening relics, or other inventory changes.</dd></div>
+    <div><dt>Listed</dt><dd>Total quantity in your active sell orders for the same catalogue item. On My Listings, the number in each row is that individual order's quantity.</dd></div>
+    <div><dt>Available</dt><dd>Owned quantity minus listed quantity, with negative values shown as zero. It is only as current as your last inventory capture and order sync.</dd></div>
+    <div><dt>Overlisted</dt><dd>Your active sell orders add up to more units than the latest inventory snapshot contains. Refresh inventory and sync orders before deciding what to change.</dd></div>
+    <div><dt>Unmatched</dt><dd>The app could not safely map a market item to an inventory item. It does not mean you own zero; the app deliberately avoids guessing.</dd></div>
+    <div><dt>Game reference (gameRef)</dt><dd>A catalogue cross-reference used to link Warframe.market's item record to the game's internal item identifier. This is more reliable than comparing display names alone.</dd></div>
+    <div><dt>Best sell</dt><dd>The lowest visible seller asking price in the latest fetched top-of-book snapshot. It is what a seller is asking, not proof of what an item sells for.</dd></div>
+    <div><dt>Best buy</dt><dd>The highest visible buyer offer in the latest snapshot. It is a bid, not a guaranteed instant sale price.</dd></div>
+    <div><dt>Median top 5</dt><dd>The middle value of up to five visible sell offers returned by the top-orders endpoint. It is not the median of completed sales or all market listings.</dd></div>
+    <div><dt>Suggested</dt><dd>A basic competitive starting point: one platinum below the lowest visible sell ask when multiple asks exist; otherwise the lowest ask. It does not account for sale history, buyer demand, or item variants.</dd></div>
+    <div><dt>Estimated value</dt><dd>Suggested price multiplied by owned quantity for rows with a price quote. It is a rough asking-price estimate, not guaranteed proceeds or liquidation value.</dd></div>
+    <div><dt>Price snapshot</dt><dd>A cached view of market offers at the time of refresh. Prices can change immediately after the fetch, so refresh before making a high-value decision.</dd></div>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Frequently asked questions</h2>
+  <div class="faq-list">
+    <details open><summary>What order should I do things in?</summary><p>Capture inventory → sync your listings → refresh market prices → review Inventory and My Listings. Repeat the first three steps whenever your stock or listings change materially.</p></details>
+    <details><summary>Why does an item say UNMATCHED?</summary><p>The app could not establish a safe link between the Warframe.market catalogue entry and your game's inventory identifier. It does not assume the item is unowned. Refresh the catalogue and inventory first. If it remains unmatched, keep the row unmodified and report the item name plus its game identifier so the mapping can be investigated.</p></details>
+    <details><summary>Why are Owned or Available numbers wrong?</summary><p>They come from your last game inventory capture and latest order sync. Capture inventory again after acquiring, selling, crafting, or consuming items, and sync your market orders again after changing listings.</p></details>
+    <details><summary>Does Suggested mean this is the price the item will sell for?</summary><p>No. It is a simple undercut reference based on visible sell asks. It does not know whether those sellers are online, whether the offers are stale, how quickly the item sells, or what completed trades achieved. Use Best buy to understand the visible bid side too.</p></details>
+    <details><summary>Why is Best buy much lower than Best sell?</summary><p>That gap is the bid/ask spread. Sellers want more than buyers are currently offering. A quick sale may require pricing closer to buyers; waiting for a higher offer may take longer. The app shows both sides so you can make that trade-off.</p></details>
+    <details><summary>Does Refresh market prices update my listings?</summary><p>No. It only reads public order-book data and updates the local price cache. It never changes your orders.</p></details>
+    <details><summary>Does Sync listings change anything on Warframe.market?</summary><p>No. Sync listings reads your active sell orders. Updating or creating a listing is a separate action that only happens when you submit its form.</p></details>
+    <details><summary>What happens when I click Save on My Listings?</summary><p>It immediately sends the edited price and quantity to Warframe.market, then fetches your orders again. Check the values before submitting. This is a live account action.</p></details>
+    <details><summary>Can I list every item directly from Inventory?</summary><p>Yes. The Inventory and My Listings forms expose the variant fields supplied by the market catalogue. Rank is prefilled only when the game inventory payload contains an explicit rank value; otherwise choose it manually.</p></details>
+    <details><summary>Are my inventory values guaranteed?</summary><p>No. They are based on current visible asks and your captured quantities. They exclude items without a price quote and do not account for fees, sale probability, demand, or price movement.</p></details>
+    <details><summary>Where is my data stored?</summary><p>The SQLite database and saved JWT session are stored in the project's local data directory. The JWT file is restricted to your user account. Do not expose the local dashboard to the internet or share your data directory.</p></details>
+  </div>
+</section>
+<section class="card">
+  <h2>What the app does not do yet</h2>
+  <ul class="section-intro">
+    <li>It does not use historical completed-sale averages or predict sale speed.</li>
+    <li>It does not automatically reprice listings in the background.</li>
+    <li>Rank is prefilled only when an explicit rank field is present in the captured game inventory payload; otherwise it must be selected manually.</li>
+    <li>It does not guarantee that visible market orders will remain available after a price refresh.</li>
+  </ul>
+  <p class="tiny muted">The goal is to make decisions easier while keeping every live market change explicit and reviewable.</p>
+</section>
+{% endblock %}

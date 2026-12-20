@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warframe Inventory Manager</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#11151b;color:#e8edf2}
+body{max-width:1100px;margin:36px auto;padding:0 18px}h1{margin-bottom:4px}.sub,.muted,small{color:#a9b5c2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:#1b222c;border:1px solid #303b49;border-radius:12px;padding:18px;margin:16px 0}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button{background:#8bb9ff;color:#101820;border:0;border-radius:7px;padding:9px 13px;font-weight:650;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #303b49}th{color:#a9b5c2;font-size:.85rem}
+td.num{text-align:right;font-variant-numeric:tabular-nums}.status{font-weight:700}.OVERLISTED{color:#ff7777}.OK{color:#82d69a}.UNMATCHED{color:#f1c66d}.scroll{overflow-x:auto}
+</style></head><body>
+<h1>Warframe Inventory Manager</h1><p class="sub">Local inventory vs. Warframe Market sell orders · read-only</p>
+<div class="grid">
+<section class="card"><h2>Inventory</h2><p class="muted">Capture directly from your logged-in Warframe process, or import a JSON snapshot.</p>
+<form action="/fetch/inventory" method="post"><button>Read inventory from running game</button></form>
+<form action="/import/inventory" method="post" enctype="multipart/form-data"><input type="file" name="file" accept=".json,application/json" required><button>Import inventory</button></form>
+<p><small>Last import: {{ meta.get('inventory_imported_at','Never') }} · {{ meta.get('inventory_source','') }} {{ meta.get('inventory_capture','') }}</small></p></section>
+<section class="card"><h2>Warframe.market connection</h2>
+{% if wfm_connected %}<p style="color:#82d69a">Session token saved locally.</p><form action="/disconnect/wfm" method="post"><button type="submit">Disconnect</button></form>
+{% else %}<p class="muted">Sign in to Warframe.market in your browser. In Firefox, press F12 → Storage → Cookies → https://warframe.market, then copy the value of the <code>JWT</code> cookie below. Your password is never requested or sent to this app.</p>
+<p><a href="https://warframe.market/auth/signin" target="_blank" rel="noopener">Open Warframe.market sign-in</a></p>
+<form action="/connect/wfm" method="post"><input type="password" name="token" placeholder="Paste JWT session token" autocomplete="off" required style="min-width:250px;flex:1"><button type="submit">Test and save session</button></form>
+{% endif %}
+<hr style="border-color:#303b49;margin:16px 0"><h2>Market orders</h2><p class="muted">Fetch your own sell orders. Item IDs are resolved to display names using the public item catalog.</p>
+<form action="/fetch/orders" method="post"><button>Fetch my orders</button></form>
+<form action="/import/orders" method="post" enctype="multipart/form-data" style="margin-top:12px"><input type="file" name="file" accept=".json,application/json" required><button>Import orders JSON</button></form>
+<p><small>Last import: {{ meta.get('orders_imported_at','Never') }}</small></p></section></div>
+<section class="card"><h2>Reconciliation</h2>
+{% if not inventory %}<p class="muted">Import an inventory snapshot to begin.</p>{% endif %}
+{% if not orders %}<p class="muted">Import or fetch your sell orders to compare.</p>{% endif %}
+{% if rows %}<div class="scroll"><table><thead><tr><th>Item</th><th>Owned</th><th>Listed</th><th>Status</th><th>Shortfall</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td class="num">{{ r.owned if r.owned is not none else '—' }}</td><td class="num">{{ r.listed }}</td><td class="status {{ r.status }}">{{ r.status }}</td><td class="num">{{ r.shortfall if r.shortfall is not none else '—' }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}</section>
+<section class="card"><h2>Imported data</h2><p>Inventory records detected: <b>{{ inventory|length }}</b> · Sell orders detected: <b>{{ orders|length }}</b></p>
+<p class="muted">Only exact normalized-name matches are compared. Unmatched items are not assumed to be unowned.</p></section>
+<p class="muted"><small>Runs on 127.0.0.1. Data stays local. No market order changes are made.</small></p>
+</body></html>
